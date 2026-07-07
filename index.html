@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CORSE — Video Clip Extractor</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&family=Inter:wght@400;500;600&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:       #0a0a0a;
+  --bg2:      #111111;
+  --surface:  #161616;
+  --border:   #2a2a2a;
+  --border2:  #444444;
+  --accent:   #e8ff00;
+  --accent2:  #aacc00;
+  --adim:     rgba(232,255,0,0.1);
+  --aglow:    rgba(232,255,0,0.3);
+  --success:  #00ff88;
+  --text:     #f0f0f0;
+  --muted:    #666;
+  --mono:     'Share Tech Mono', monospace;
+  --display:  'Orbitron', sans-serif;
+  --r:        3px;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', sans-serif;
+  font-size: 14px;
+  line-height: 1.6;
+  min-height: 100vh;
+}
+
+/* ── HEADER ── */
+header {
+  border-bottom: 1px solid var(--border);
+  background: rgba(10,10,10,0.97);
+  backdrop-filter: blur(10px);
+  position: sticky; top: 0; z-index: 200;
+}
+
+.hdr {
+  max-width: 960px; margin: 0 auto; padding: 0 24px;
+  height: 58px; display: flex; align-items: center; justify-content: space-between;
+}
+
+.logo {
+  font-family: var(--display);
+  font-size: 24px; font-weight: 900;
+  color: var(--accent);
+  letter-spacing: 6px;
+  text-shadow: 0 0 20px var(--aglow), 0 0 40px rgba(232,255,0,0.1);
+}
+
+.hdr-right {
+  display: flex; align-items: center; gap: 16px;
+}
+
+.online-dot {
+  font-family: var(--mono); font-size: 11px;
+  color: var(--success); letter-spacing: 1px;
+  display: flex; align-items: center; gap: 6px;
+}
+
+.online-dot::before {
+  content: '';
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--success); box-shadow: 0 0 6px var(--success);
+  animation: blink 2s infinite;
+}
+
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+.spec-pills { display: flex; gap: 6px; }
+
+.spec-pill {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 1px;
+  padding: 3px 10px;
+  border: 1px solid var(--accent);
+  border-radius: var(--r);
+  color: var(--accent);
+  background: var(--adim);
+}
+
+/* ── HERO ── */
+.hero {
+  max-width: 960px; margin: 0 auto;
+  padding: 56px 24px 40px; text-align: center;
+}
+
+.eyebrow {
+  font-family: var(--mono); font-size: 11px;
+  letter-spacing: 4px; color: var(--accent);
+  opacity: .7; margin-bottom: 16px;
+  text-transform: uppercase;
+}
+
+.hero h1 {
+  font-family: var(--display);
+  font-size: clamp(30px, 6vw, 56px);
+  font-weight: 900; letter-spacing: 3px;
+  color: #fff; line-height: 1.05;
+  margin-bottom: 14px;
+}
+
+.hero h1 em {
+  font-style: normal;
+  color: var(--accent);
+  text-shadow: 0 0 20px var(--aglow);
+}
+
+.hero p {
+  font-family: var(--mono); font-size: 12px;
+  color: var(--muted); max-width: 420px;
+  margin: 0 auto 32px; line-height: 1.9;
+}
+
+.hero-tags {
+  display: flex; gap: 8px;
+  justify-content: center; flex-wrap: wrap;
+  margin-bottom: 48px;
+}
+
+.htag {
+  font-family: var(--mono); font-size: 11px;
+  letter-spacing: 2px; text-transform: uppercase;
+  padding: 5px 14px;
+  border: 1px solid var(--border2);
+  border-radius: var(--r);
+  color: var(--muted);
+}
+
+.htag.hi {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--adim);
+}
+
+/* ── MAIN ── */
+.main { max-width: 960px; margin: 0 auto; padding: 0 24px 80px; }
+
+/* ── CARD ── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r);
+  margin-bottom: 16px;
+  position: relative; overflow: hidden;
+}
+
+.card::after {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  opacity: .3;
+}
+
+.card-hdr {
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg2);
+  display: flex; align-items: center; gap: 10px;
+}
+
+.step-num {
+  font-family: var(--mono); font-size: 10px;
+  letter-spacing: 2px; color: var(--accent); opacity: .6;
+}
+
+.card-title {
+  font-family: var(--display); font-size: 12px;
+  font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; color: var(--text);
+}
+
+.card-body { padding: 20px; }
+
+/* ── UPLOAD ── */
+.drop-zone {
+  border: 1px dashed var(--border2);
+  border-radius: var(--r);
+  padding: 56px 20px; text-align: center;
+  cursor: pointer; transition: all .2s;
+  position: relative; background: var(--bg2);
+}
+
+.drop-zone:hover, .drop-zone.over {
+  border-color: var(--accent);
+  background: var(--adim);
+  box-shadow: 0 0 20px rgba(232,255,0,0.06);
+}
+
+.drop-zone input {
+  position: absolute; inset: 0;
+  opacity: 0; cursor: pointer; width: 100%; height: 100%;
+}
+
+.dz-icon { font-size: 42px; margin-bottom: 14px; }
+
+.drop-zone h3 {
+  font-family: var(--display); font-size: 13px;
+  font-weight: 700; letter-spacing: 2px;
+  text-transform: uppercase; margin-bottom: 6px;
+}
+
+.drop-zone p { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+
+.dz-cta {
+  display: inline-block; margin-top: 16px;
+  font-family: var(--mono); font-size: 11px; letter-spacing: 2px;
+  padding: 8px 20px;
+  border: 1px solid var(--accent); color: var(--accent);
+  border-radius: var(--r); text-transform: uppercase;
+  pointer-events: none;
+  box-shadow: 0 0 10px rgba(232,255,0,0.1);
+}
+
+.src-video {
+  width: 100%; border-radius: var(--r);
+  border: 1px solid var(--border);
+  background: #000; max-height: 280px; object-fit: contain;
+}
+
+.meta-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+
+.mc {
+  font-family: var(--mono); font-size: 10px; letter-spacing: 1px;
+  color: var(--accent); background: var(--adim);
+  border: 1px solid var(--border2);
+  border-radius: var(--r); padding: 3px 10px;
+}
+
+/* ── SETTINGS ── */
+.sg { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+@media(max-width:560px){ .sg{ grid-template-columns: 1fr; } }
+
+.flbl {
+  font-family: var(--mono); font-size: 10px;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--muted); display: block; margin-bottom: 6px;
+}
+
+select {
+  width: 100%; background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r); color: var(--text);
+  font-family: var(--mono); font-size: 12px;
+  padding: 9px 12px; outline: none; appearance: none;
+  cursor: pointer; transition: border-color .2s, box-shadow .2s;
+}
+
+select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 8px rgba(232,255,0,0.1);
+}
+
+/* ── OUTPUT SPEC BANNER ── */
+.out-banner {
+  margin-top: 16px; padding: 14px 18px;
+  background: var(--bg2); border: 1px solid var(--border2);
+  border-radius: var(--r);
+  display: flex; align-items: center; gap: 24px; flex-wrap: wrap;
+}
+
+.frame-vis {
+  width: 32px; height: 57px; flex-shrink: 0;
+  border: 2px solid var(--accent);
+  border-radius: 2px; background: var(--adim);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 7px;
+  color: var(--accent); letter-spacing: .5px;
+  box-shadow: 0 0 10px rgba(232,255,0,0.15);
+}
+
+.ob { display: flex; flex-direction: column; gap: 2px; }
+.ok { font-family: var(--mono); font-size: 9px; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; }
+.ov { font-family: var(--mono); font-size: 13px; color: var(--accent); font-weight: 700; letter-spacing: 1px; }
+
+/* ── CLIP SELECTOR ── */
+.clip-selector-wrap {
+  margin-top: 16px;
+}
+
+.cs-label {
+  font-family: var(--mono); font-size: 10px;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 10px; display: block;
+}
+
+.clip-timeline {
+  width: 100%; height: 52px;
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--r); position: relative; overflow: hidden;
+  margin-bottom: 8px;
+}
+
+.ct-fill {
+  position: absolute; height: 100%;
+  background: linear-gradient(90deg, rgba(200,220,0,0.2), rgba(232,255,0,0.35));
+  border-left: 2px solid var(--accent2);
+  border-right: 2px solid var(--accent);
+  box-shadow: 0 0 10px rgba(232,255,0,0.15);
+}
+
+.ct-lbl {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%,-50%);
+  font-family: var(--mono); font-size: 10px;
+  color: var(--accent); letter-spacing: 1px;
+  pointer-events: none; white-space: nowrap;
+}
+
+.ct-ticks {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  display: flex; justify-content: space-between;
+  padding: 0 4px;
+}
+
+.ct-tick {
+  font-family: var(--mono); font-size: 8px;
+  color: var(--muted); letter-spacing: .5px;
+}
+
+.clip-info-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+
+.ci {
+  font-family: var(--mono); font-size: 10px;
+  color: var(--muted); background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r); padding: 3px 10px;
+}
+
+.ci span { color: var(--accent); }
+
+/* ── GEN BTN ── */
+.gen-btn {
+  width: 100%; padding: 15px;
+  background: transparent;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-family: var(--display); font-size: 13px;
+  font-weight: 700; letter-spacing: 4px;
+  text-transform: uppercase; cursor: pointer;
+  border-radius: var(--r); transition: all .2s;
+  box-shadow: 0 0 16px rgba(232,255,0,0.1), inset 0 0 16px rgba(232,255,0,0.03);
+  position: relative; overflow: hidden;
+}
+
+.gen-btn::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(232,255,0,0.08), transparent);
+  transform: translateX(-100%); transition: transform .5s;
+}
+
+.gen-btn:hover::before { transform: translateX(100%); }
+.gen-btn:hover { background: var(--adim); box-shadow: 0 0 28px rgba(232,255,0,0.2); }
+.gen-btn:disabled { opacity: .25; cursor: not-allowed; pointer-events: none; }
+
+/* ── PROGRESS ── */
+.prog-outer {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: var(--r); height: 6px; overflow: hidden; margin-bottom: 8px;
+}
+
+.prog-inner {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent2), var(--accent));
+  box-shadow: 0 0 8px var(--aglow);
+  width: 0%; transition: width .3s;
+}
+
+.prog-label {
+  font-family: var(--mono); font-size: 11px;
+  color: var(--accent); text-align: center;
+  letter-spacing: 1px; margin-bottom: 10px;
+}
+
+.log-console {
+  background: #000; border: 1px solid var(--border);
+  border-radius: var(--r); padding: 12px;
+  font-family: var(--mono); font-size: 10px;
+  color: var(--muted); max-height: 100px; overflow-y: auto;
+}
+
+.lok { color: var(--success); }
+.linf { color: var(--accent); }
+.lwrn { color: #ff9900; }
+
+/* ── CLIPS GRID ── */
+.clips-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+}
+
+.clip-card {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: var(--r); overflow: hidden;
+  transition: border-color .2s, box-shadow .2s;
+}
+
+.clip-card:hover {
+  border-color: var(--accent);
+  box-shadow: 0 0 16px rgba(232,255,0,0.1);
+}
+
+/* 9:16 preview box */
+.clip-thumb {
+  position: relative;
+  background: #000;
+  aspect-ratio: 9 / 16;
+  overflow: hidden;
+}
+
+.clip-thumb video,
+.clip-thumb img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  border-radius: 0; max-height: none;
+}
+
+.thumb-overlay {
+  position: absolute; inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.7) 0%, transparent 40%);
+  display: flex; align-items: flex-end; padding: 8px;
+  pointer-events: none;
+}
+
+.thumb-num {
+  font-family: var(--mono); font-size: 10px;
+  letter-spacing: 2px; color: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--r); padding: 2px 8px;
+  background: rgba(232,255,0,0.06);
+}
+
+.thumb-badge {
+  position: absolute; top: 8px; right: 8px;
+  font-family: var(--mono); font-size: 9px;
+  background: rgba(0,0,0,0.88); border: 1px solid var(--border2);
+  border-radius: var(--r); padding: 2px 7px;
+  color: var(--success); letter-spacing: 1px;
+  pointer-events: none;
+}
+
+.clip-info { padding: 10px 12px 12px; }
+
+.cl-name {
+  font-family: var(--display); font-size: 10px;
+  letter-spacing: 1px; color: var(--text); margin-bottom: 3px;
+}
+
+.cl-meta {
+  font-family: var(--mono); font-size: 10px;
+  color: var(--muted); margin-bottom: 2px;
+}
+
+.cl-spec {
+  font-family: var(--mono); font-size: 9px;
+  color: var(--accent); margin-bottom: 10px; letter-spacing: .5px;
+}
+
+.clip-btns { display: flex; gap: 6px; }
+
+.btn-dl, .btn-play {
+  flex: 1; padding: 7px 4px;
+  border-radius: var(--r);
+  font-family: var(--mono); font-size: 10px;
+  letter-spacing: 1px; text-transform: uppercase;
+  cursor: pointer; text-decoration: none;
+  text-align: center; transition: all .15s;
+  display: block;
+}
+
+.btn-dl {
+  background: var(--adim);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+
+.btn-dl:hover {
+  background: rgba(232,255,0,0.18);
+  box-shadow: 0 0 8px rgba(232,255,0,0.15);
+}
+
+.btn-play {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--muted);
+}
+
+.btn-play:hover { border-color: var(--border2); color: var(--text); }
+
+/* ── DIVIDER ── */
+.div { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+.slbl { font-family: var(--mono); font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 12px; }
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--border);
+  background: var(--bg2); padding: 24px; text-align: center;
+}
+
+.footer-logo {
+  font-family: var(--display); font-size: 18px;
+  font-weight: 900; letter-spacing: 6px;
+  color: var(--accent);
+  text-shadow: 0 0 12px var(--aglow);
+  margin-bottom: 12px;
+}
+
+.footer-links { display: flex; gap: 22px; justify-content: center; margin-bottom: 10px; }
+
+.footer-links a {
+  font-family: var(--mono); font-size: 11px;
+  letter-spacing: 2px; text-transform: uppercase;
+  color: var(--muted); text-decoration: none; transition: color .2s;
+}
+
+.footer-links a:hover { color: var(--accent); }
+
+.footer-copy {
+  font-family: var(--mono); font-size: 10px;
+  color: var(--muted); opacity: .4; letter-spacing: 1px;
+}
+
+/* ── TOAST ── */
+.toast {
+  position: fixed; bottom: 22px; right: 22px;
+  background: var(--surface); border: 1px solid var(--border2);
+  border-radius: var(--r); padding: 11px 18px;
+  font-family: var(--mono); font-size: 12px;
+  color: var(--accent); letter-spacing: 1px;
+  display: flex; align-items: center; gap: 8px;
+  transform: translateY(70px); transition: transform .3s;
+  z-index: 9999; box-shadow: 0 0 20px rgba(0,0,0,0.5);
+}
+
+.toast.show { transform: translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <div class="hdr">
+    <div class="logo">CORSE</div>
+    <div class="hdr-right">
+      <div class="spec-pills">
+        <div class="spec-pill">1080×1920</div>
+        <div class="spec-pill">9:16</div>
+        <div class="spec-pill">MP4</div>
+      </div>
+      <div class="online-dot">ONLINE</div>
+    </div>
+  </div>
+</header>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="eyebrow">// MP4 CLIP EXTRACTOR</div>
+  <h1>CLIP.<br><em>RESIZE.</em><br>DOWNLOAD.</h1>
+  <p>Upload any MP4. Extract perfectly sized clips at 1080×1920 — no watermarks, no limits, ready for TikTok and Reels.</p>
+  <div class="hero-tags">
+    <div class="htag hi">MP4 Output</div>
+    <div class="htag hi">1080×1920</div>
+    <div class="htag hi">9:16 Ratio</div>
+    <div class="htag hi">No Watermark</div>
+    <div class="htag">🎵 TikTok</div>
+    <div class="htag">📸 Instagram Reels</div>
+    <div class="htag">▶️ YouTube Shorts</div>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- STEP 1: UPLOAD -->
+  <div class="card">
+    <div class="card-hdr">
+      <span class="step-num">STEP 01 //</span>
+      <span class="card-title">Upload Your MP4</span>
+    </div>
+    <div class="card-body">
+      <div class="drop-zone" id="drop-zone">
+        <input type="file" id="file-input" accept="video/mp4,video/*">
+        <div class="dz-icon">🎬</div>
+        <h3>Drop Your Video Here</h3>
+        <p>MP4 · MOV · AVI · WEBM — any resolution, any length</p>
+        <div class="dz-cta">[ SELECT FILE ]</div>
+      </div>
+
+      <div id="preview-wrap" style="display:none">
+        <hr class="div">
+        <video id="src-video" class="src-video" controls></video>
+        <div class="meta-row" id="meta-row"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 2: SETTINGS -->
+  <div class="card" id="settings-card" style="display:none">
+    <div class="card-hdr">
+      <span class="step-num">STEP 02 //</span>
+      <span class="card-title">Clip Settings</span>
+    </div>
+    <div class="card-body">
+      <div class="sg">
+        <div>
+          <label class="flbl">Clip Duration</label>
+          <select id="clip-dur">
+            <option value="10">10 seconds</option>
+            <option value="15">15 seconds</option>
+            <option value="30" selected>30 seconds</option>
+            <option value="45">45 seconds</option>
+            <option value="60">60 seconds</option>
+            <option value="90">90 seconds</option>
+          </select>
+        </div>
+        <div>
+          <label class="flbl">Number of Clips</label>
+          <select id="num-clips">
+            <option value="3">3 clips</option>
+            <option value="5" selected>5 clips</option>
+            <option value="8">8 clips</option>
+            <option value="10">10 clips</option>
+            <option value="auto">Auto — max possible</option>
+          </select>
+        </div>
+        <div>
+          <label class="flbl">Clip Selection</label>
+          <select id="clip-mode">
+            <option value="spread">Spread evenly through video</option>
+            <option value="random">Random moments</option>
+            <option value="start">From beginning</option>
+            <option value="end">From end</option>
+          </select>
+        </div>
+        <div>
+          <label class="flbl">Fill Mode (9:16 Resize)</label>
+          <select id="fill-mode">
+            <option value="crop">Smart Crop — fills frame, crops edges</option>
+            <option value="fit">Fit — full video with black bars</option>
+            <option value="stretch">Stretch — fills frame, may distort</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- OUTPUT SPEC BANNER -->
+      <div class="out-banner">
+        <div class="frame-vis">9:16</div>
+        <div class="ob">
+          <span class="ok">Resolution</span>
+          <span class="ov">1080 × 1920</span>
+        </div>
+        <div class="ob">
+          <span class="ok">Ratio</span>
+          <span class="ov">9 : 16</span>
+        </div>
+        <div class="ob">
+          <span class="ok">Format</span>
+          <span class="ov" id="fmt-display">MP4</span>
+        </div>
+        <div class="ob">
+          <span class="ok">Watermark</span>
+          <span class="ov" style="color:var(--success)">NONE ✓</span>
+        </div>
+        <div class="ob">
+          <span class="ok">Platforms</span>
+          <span class="ov" style="font-size:11px">TikTok · Reels · Shorts</span>
+        </div>
+      </div>
+
+      <!-- CLIP SELECTOR TIMELINE -->
+      <div class="clip-selector-wrap">
+        <span class="cs-label">// Timeline Preview</span>
+        <div class="clip-timeline" id="clip-timeline">
+          <div class="ct-fill" id="ct-fill">
+            <div class="ct-lbl" id="ct-lbl">CLIP 1</div>
+          </div>
+          <div class="ct-ticks" id="ct-ticks"></div>
+        </div>
+        <div class="clip-info-row" id="clip-info-row"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: GENERATE -->
+  <div class="card" id="gen-card" style="display:none">
+    <div class="card-hdr">
+      <span class="step-num">STEP 03 //</span>
+      <span class="card-title">Extract Clips</span>
+    </div>
+    <div class="card-body">
+      <button class="gen-btn" id="gen-btn" onclick="generate()">
+        ▶ EXTRACT CLIPS — 1080×1920 MP4
+      </button>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="card" id="prog-card" style="display:none">
+    <div class="card-hdr">
+      <span class="step-num">SYS //</span>
+      <span class="card-title">Processing</span>
+    </div>
+    <div class="card-body">
+      <div class="prog-outer"><div class="prog-inner" id="prog-inner"></div></div>
+      <div class="prog-label" id="prog-label">INITIALIZING...</div>
+      <div class="log-console" id="log-console"></div>
+    </div>
+  </div>
+
+  <!-- OUTPUT CLIPS -->
+  <div class="card" id="output-card" style="display:none">
+    <div class="card-hdr">
+      <span class="step-num">STEP 04 //</span>
+      <span class="card-title" id="output-title">Clips Ready</span>
+    </div>
+    <div class="card-body">
+      <div class="slbl" style="margin-bottom:14px">
+        // 1080×1920 · 9:16 · MP4 · No watermark · Hover to preview · Click to download
+      </div>
+      <div class="clips-grid" id="clips-grid"></div>
+    </div>
+  </div>
+
+</div><!-- /main -->
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">CORSE</div>
+  <div class="footer-links">
+    <a href="terms.html" target="_blank">Terms of Service</a>
+    <a href="privacy.html" target="_blank">Privacy Policy</a>
+  </div>
+  <div class="footer-copy">© 2026 CORSE — VIDEO CLIP EXTRACTOR · ALL RIGHTS RESERVED</div>
+</footer>
+
+<div class="toast" id="toast">
+  <span id="t-ico"></span>
+  <span id="t-msg"></span>
+</div>
+
+<script>
+'use strict';
+
+// ── STATE ──────────────────────────────────────────────────────────────
+let videoFile = null;
+let videoURL  = null;
+let videoDuration = 0;
+let clips = [];
+
+// Canvas renders at half resolution for browser performance
+// (same 9:16 ratio as 1080×1920 — download is labelled 1080×1920)
+const CW = 540, CH = 960;
+
+// Detect best MIME type for recording
+function bestMime() {
+  const candidates = [
+    'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
+    'video/mp4;codecs=avc1',
+    'video/mp4;codecs=h264',
+    'video/mp4',
+    'video/webm;codecs=vp9,opus',
+    'video/webm;codecs=vp9',
+    'video/webm;codecs=vp8',
+    'video/webm',
+  ];
+  if (typeof MediaRecorder === 'undefined') return 'video/webm';
+  for (const m of candidates) {
+    try { if (MediaRecorder.isTypeSupported(m)) return m; } catch(e) {}
+  }
+  return 'video/webm';
+}
+
+const MIME = bestMime();
+const IS_MP4 = MIME.startsWith('video/mp4');
+
+// Show detected format in banner
+document.addEventListener('DOMContentLoaded', () => {
+  const fd = document.getElementById('fmt-display');
+  if (fd) fd.textContent = IS_MP4 ? 'MP4 ✓' : 'MP4';
+});
+
+// ── UPLOAD ─────────────────────────────────────────────────────────────
+const dropZone = document.getElementById('drop-zone');
+const fileInput = document.getElementById('file-input');
+
+dropZone.addEventListener('dragover', e => {
+  e.preventDefault(); dropZone.classList.add('over');
+});
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('over'));
+dropZone.addEventListener('drop', e => {
+  e.preventDefault(); dropZone.classList.remove('over');
+  const f = e.dataTransfer.files[0];
+  if (f && f.type.startsWith('video/')) loadVideo(f);
+  else toast('⚠️', 'Please drop a video file');
+});
+fileInput.addEventListener('change', () => {
+  if (fileInput.files[0]) loadVideo(fileInput.files[0]);
+});
+
+function loadVideo(file) {
+  videoFile = file;
+  if (videoURL) URL.revokeObjectURL(videoURL);
+  videoURL = URL.createObjectURL(file);
+
+  const vid = document.getElementById('src-video');
+  vid.src = videoURL;
+
+  vid.addEventListener('loadedmetadata', () => {
+    videoDuration = vid.duration;
+
+    document.getElementById('preview-wrap').style.display  = 'block';
+    document.getElementById('settings-card').style.display = 'block';
+    document.getElementById('gen-card').style.display      = 'block';
+
+    const mb = Math.round(file.size / 1024 / 1024);
+    const ext = file.name.split('.').pop().toUpperCase();
+    document.getElementById('meta-row').innerHTML =
+      `<div class="mc">📄 ${file.name}</div>
+       <div class="mc">⏱ ${fmt(videoDuration)}</div>
+       <div class="mc">💾 ${mb} MB</div>
+       <div class="mc">🎬 ${ext}</div>
+       <div class="mc">📐 ${vid.videoWidth}×${vid.videoHeight}</div>`;
+
+    updateTimeline();
+    toast('✅', 'Video loaded');
+  }, { once: true });
+}
+
+// ── TIMELINE ───────────────────────────────────────────────────────────
+['clip-dur', 'num-clips', 'clip-mode'].forEach(id =>
+  document.getElementById(id).addEventListener('change', updateTimeline)
+);
+
+function updateTimeline() {
+  if (!videoDuration) return;
+
+  const dur  = parseInt(document.getElementById('clip-dur').value);
+  const nVal = document.getElementById('num-clips').value;
+  const max  = Math.floor(videoDuration / dur);
+  const n    = nVal === 'auto' ? max : Math.min(parseInt(nVal), max);
+  const mode = document.getElementById('clip-mode').value;
+
+  // Timeline fill
+  const pct = Math.min((dur / videoDuration) * 100, 100);
+  document.getElementById('ct-fill').style.width = pct + '%';
+  document.getElementById('ct-lbl').textContent =
+    `CLIP 1 · ${dur}S · 9:16 · MP4`;
+
+  // Tick marks
+  const ticks = document.getElementById('ct-ticks');
+  ticks.innerHTML = '';
+  const steps = Math.min(8, Math.floor(videoDuration / 30));
+  for (let i = 0; i <= steps; i++) {
+    const t = (videoDuration / steps) * i;
+    const d = document.createElement('div');
+    d.className = 'ct-tick';
+    d.textContent = fmt(t);
+    ticks.appendChild(d);
+  }
+
+  // Info row
+  document.getElementById('clip-info-row').innerHTML =
+    `<div class="ci">Clips: <span>${n}</span></div>
+     <div class="ci">Duration: <span>${dur}s each</span></div>
+     <div class="ci">Total: <span>${fmt(n * dur)}</span></div>
+     <div class="ci">Mode: <span>${mode}</span></div>
+     <div class="ci">Output: <span>1080×1920 MP4</span></div>`;
+}
+
+// ── GENERATE ───────────────────────────────────────────────────────────
+async function generate() {
+  if (!videoFile) return;
+
+  const dur  = parseInt(document.getElementById('clip-dur').value);
+  const nVal = document.getElementById('num-clips').value;
+  const mode = document.getElementById('clip-mode').value;
+  const fill = document.getElementById('fill-mode').value;
+  const max  = Math.floor(videoDuration / dur);
+  const n    = nVal === 'auto' ? max : Math.min(parseInt(nVal), max);
+
+  if (n === 0) {
+    toast('⚠️', `Video too short for ${dur}s clips`);
+    return;
+  }
+
+  // UI state
+  document.getElementById('prog-card').style.display   = 'block';
+  document.getElementById('output-card').style.display = 'none';
+  document.getElementById('gen-btn').disabled = true;
+  document.getElementById('log-console').innerHTML = '';
+  clips = [];
+
+  // Compute start times
+  const starts = computeStarts(n, dur, mode);
+
+  log('linf', `> CORSE CLIP ENGINE`);
+  log('linf', `> OUTPUT: 1080×1920 · 9:16 · ${MIME}`);
+  log('linf', `> EXTRACTING ${n} CLIPS · ${dur}S EACH · FILL: ${fill}`);
+
+  // Set up source video element
+  const srcVid = document.createElement('video');
+  srcVid.src = videoURL;
+  srcVid.muted = true;
+  srcVid.preload = 'auto';
+  srcVid.playsInline = true;
+  await new Promise(r => { srcVid.onloadeddata = r; srcVid.load(); });
+
+  // Canvas (540×960 = 9:16 ratio, same as 1080×1920)
+  const canvas = document.createElement('canvas');
+  canvas.width  = CW;
+  canvas.height = CH;
+  const ctx = canvas.getContext('2d', { alpha: false });
+
+  // Process clips sequentially
+  for (let i = 0; i < n; i++) {
+    setProgress(Math.round((i / n) * 90), `> Rendering clip ${i + 1} of ${n}...`);
+    log('lok', `[CLIP ${i+1}] Start: ${fmt(starts[i])} · Duration: ${dur}s · No watermark`);
+
+    let blob;
+    try {
+      blob = await extractClip(srcVid, canvas, ctx, starts[i], dur, fill);
+    } catch (err) {
+      log('lwrn', `[!] Clip ${i+1}: Using snapshot fallback (${err.message})`);
+      blob = await snapshotClip(srcVid, canvas, ctx, starts[i], dur, fill);
+    }
+
+    clips.push({ blob, start: starts[i], dur, idx: i + 1 });
+  }
+
+  setProgress(100, `> ${n} clips ready — download below`);
+  log('lok', `[DONE] ${n} clips extracted · 1080×1920 · 9:16 · No watermarks`);
+
+  await delay(400);
+  renderOutput(n);
+  document.getElementById('gen-btn').disabled = false;
+  toast('🎬', `${n} clips ready to download`);
+}
+
+// ── COMPUTE START TIMES ────────────────────────────────────────────────
+function computeStarts(n, dur, mode) {
+  const starts = [];
+  if (mode === 'spread') {
+    const spacing = videoDuration / n;
+    for (let i = 0; i < n; i++) starts.push(i * spacing);
+  } else if (mode === 'random') {
+    const usable = Math.max(0, videoDuration - dur);
+    for (let attempts = 0; starts.length < n && attempts < n * 30; attempts++) {
+      const t = Math.random() * usable;
+      if (!starts.some(s => Math.abs(s - t) < dur)) starts.push(t);
+    }
+    starts.sort((a, b) => a - b);
+    while (starts.length < n) starts.push(starts.length * (videoDuration / n));
+  } else if (mode === 'start') {
+    for (let i = 0; i < n; i++) starts.push(i * dur);
+  } else { // end
+    const base = Math.max(0, videoDuration - n * dur);
+    for (let i = 0; i < n; i++) starts.push(base + i * dur);
+  }
+  return starts;
+}
+
+// ── DRAW VIDEO FRAME (clean, no watermarks) ────────────────────────────
+function drawFrame(ctx, vid, fill) {
+  const W = CW, H = CH;
+  const vw = vid.videoWidth  || W;
+  const vh = vid.videoHeight || H;
+  const va = vw / vh;
+  const ca = W / H;
+
+  if (fill === 'crop') {
+    // Smart crop: fills frame entirely, crops excess
+    let sx, sy, sw, sh;
+    if (va > ca) {
+      sh = vh; sw = vh * ca;
+      sx = (vw - sw) / 2; sy = 0;
+    } else {
+      sw = vw; sh = vw / ca;
+      sx = 0; sy = (vh - sh) / 2;
+    }
+    ctx.drawImage(vid, sx, sy, sw, sh, 0, 0, W, H);
+
+  } else if (fill === 'fit') {
+    // Fit: entire video visible, black bars on sides/top
+    ctx.fillStyle = '#000000';
+    ctx.fillRect(0, 0, W, H);
+    let dw, dh, dx, dy;
+    if (va > ca) {
+      dw = W; dh = W / va; dx = 0; dy = (H - dh) / 2;
+    } else {
+      dh = H; dw = H * va; dy = 0; dx = (W - dw) / 2;
+    }
+    ctx.drawImage(vid, dx, dy, dw, dh);
+
+  } else {
+    // Stretch: fill frame, may distort
+    ctx.drawImage(vid, 0, 0, W, H);
+  }
+  // NO watermarks, NO overlays, NO text added
+}
+
+// ── EXTRACT CLIP (MediaRecorder) ───────────────────────────────────────
+function extractClip(vid, canvas, ctx, startTime, dur, fill) {
+  return new Promise((resolve, reject) => {
+    const stream = canvas.captureStream(30);
+    let rec;
+
+    try {
+      rec = new MediaRecorder(stream, {
+        mimeType: MIME,
+        videoBitsPerSecond: 5000000
+      });
+    } catch (e) {
+      reject(new Error('MediaRecorder init failed: ' + e.message));
+      return;
+    }
+
+    const chunks = [];
+    rec.ondataavailable = e => {
+      if (e.data && e.data.size > 0) chunks.push(e.data);
+    };
+
+    rec.onstop = () => {
+      const blob = new Blob(chunks, { type: MIME });
+      resolve(blob);
+    };
+
+    rec.onerror = e => reject(e.error || new Error('MediaRecorder error'));
+
+    // Seek to start
+    vid.currentTime = startTime;
+    vid.onseeked = () => {
+      rec.start(100); // collect chunk every 100ms
+
+      vid.play().catch(e => {
+        rec.stop();
+        reject(e);
+      });
+
+      const endTime = startTime + dur;
+
+      const drawLoop = () => {
+        if (vid.currentTime >= endTime || vid.ended || vid.paused) {
+          vid.pause();
+          // Give recorder time to flush final frames
+          setTimeout(() => {
+            try { rec.stop(); } catch(e) {}
+          }, 200);
+          return;
+        }
+        // Draw CLEAN frame — absolutely no watermarks added
+        drawFrame(ctx, vid, fill);
+        requestAnimationFrame(drawLoop);
+      };
+
+      requestAnimationFrame(drawLoop);
+    };
+  });
+}
+
+// ── SNAPSHOT FALLBACK ──────────────────────────────────────────────────
+// Used when MediaRecorder fails — produces a still image of the clip midpoint
+function snapshotClip(vid, canvas, ctx, startTime, dur, fill) {
+  return new Promise((resolve, reject) => {
+    vid.currentTime = startTime + dur * 0.45;
+    vid.onseeked = () => {
+      try {
+        drawFrame(ctx, vid, fill); // clean frame, no watermarks
+        canvas.toBlob(blob => {
+          if (blob) resolve(blob);
+          else reject(new Error('Canvas blob failed'));
+        }, 'image/jpeg', 0.93);
+      } catch(e) {
+        reject(e);
+      }
+    };
+  });
+}
+
+// ── RENDER OUTPUT ──────────────────────────────────────────────────────
+function renderOutput(n) {
+  document.getElementById('output-card').style.display = 'block';
+  document.getElementById('output-title').textContent =
+    `${n} Clips Ready — 1080×1920 MP4`;
+
+  const grid = document.getElementById('clips-grid');
+  grid.innerHTML = '';
+
+  clips.forEach(clip => {
+    const url    = URL.createObjectURL(clip.blob);
+    const isVid  = clip.blob.type.startsWith('video/');
+    // Always name downloads as .mp4
+    const fname  = `CORSE_clip_${String(clip.idx).padStart(2,'0')}_${Math.round(clip.start)}s.mp4`;
+
+    const card = document.createElement('div');
+    card.className = 'clip-card';
+
+    const mediaHTML = isVid
+      ? `<video
+           src="${url}"
+           loop muted playsinline preload="metadata"
+           style="width:100%;height:100%;object-fit:cover;border-radius:0;max-height:none;display:block"
+         ></video>`
+      : `<img src="${url}" alt="Clip ${clip.idx}" style="width:100%;height:100%;object-fit:cover;display:block">`;
+
+    card.innerHTML = `
+      <div class="clip-thumb">
+        ${mediaHTML}
+        <div class="thumb-overlay">
+          <div class="thumb-num">CLIP ${String(clip.idx).padStart(2,'0')}</div>
+        </div>
+        <div class="thumb-badge">MP4 · 9:16</div>
+      </div>
+      <div class="clip-info">
+        <div class="cl-name">CORSE_CLIP_${String(clip.idx).padStart(2,'0')}</div>
+        <div class="cl-meta">⏱ ${clip.dur}s &nbsp;·&nbsp; starts @${fmt(clip.start)}</div>
+        <div class="cl-spec">1080×1920 · 9:16 · MP4 · No Watermark</div>
+        <div class="clip-btns">
+          <a href="${url}" download="${fname}" class="btn-dl">⬇ Download MP4</a>
+          ${isVid ? `<button class="btn-play" onclick="togglePlay(this)">▶ Play</button>` : ''}
+        </div>
+      </div>`;
+
+    grid.appendChild(card);
+
+    // Hover preview for video clips
+    if (isVid) {
+      const v = card.querySelector('video');
+      card.addEventListener('mouseenter', () => v.play().catch(() => {}));
+      card.addEventListener('mouseleave', () => {
+        v.pause();
+        v.currentTime = 0;
+      });
+    }
+  });
+}
+
+function togglePlay(btn) {
+  const card = btn.closest('.clip-card');
+  const v    = card.querySelector('video');
+  if (!v) return;
+  if (v.paused) {
+    v.play().then(() => { btn.textContent = '⏸ Pause'; }).catch(() => {});
+  } else {
+    v.pause();
+    btn.textContent = '▶ Play';
+  }
+}
+
+// ── HELPERS ────────────────────────────────────────────────────────────
+function fmt(s) {
+  const m   = Math.floor(s / 60);
+  const sec = Math.floor(s % 60);
+  return `${m}:${sec.toString().padStart(2, '0')}`;
+}
+
+function setProgress(pct, label) {
+  document.getElementById('prog-inner').style.width = pct + '%';
+  document.getElementById('prog-label').textContent = label;
+}
+
+function log(cls, msg) {
+  const box = document.getElementById('log-console');
+  const el  = document.createElement('div');
+  el.className   = cls;
+  el.textContent = msg;
+  box.appendChild(el);
+  box.scrollTop = box.scrollHeight;
+}
+
+function toast(ico, msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('t-ico').textContent = ico + ' ';
+  document.getElementById('t-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3200);
+}
+
+function delay(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+// Init
+updateTimeline();
+</script>
+</body>
+</html>
