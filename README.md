@@ -1,0 +1,2 @@
+# CORSE
+Clipping Automation
